@@ -96,13 +96,15 @@ function isAuthenticLeadEmail(email) {
   }
 
   if (
-    BLOCKED_EMAIL_PREFIXES.some(
-      (prefix) =>
+    BLOCKED_EMAIL_PREFIXES.some((prefix) => {
+      return (
         localPart === prefix ||
         localPart.startsWith(`${prefix}.`) ||
         localPart.startsWith(`${prefix}-`) ||
         localPart.startsWith(`${prefix}_`)
-    ) {
+      );
+    })
+  ) {
     return false;
   }
 
@@ -331,9 +333,14 @@ async function processAndEmailLead(lead) {
   }
 
   const normalizedLead = {
-    name: lead.name && String(lead.name).trim().length > 2 ? String(lead.name).trim() : formatLeadNameFromEmail(cleanEmail),
+    name:
+      lead.name && String(lead.name).trim().length > 2
+        ? String(lead.name).trim()
+        : formatLeadNameFromEmail(cleanEmail),
     email: cleanEmail,
-    company: String(lead.company || cleanEmail.split("@")[1] || "").replace(/^www\./, "").trim(),
+    company: String(lead.company || cleanEmail.split("@")[1] || "")
+      .replace(/^www\./, "")
+      .trim(),
   };
 
   const emailContent = await generateOutreachEmail(normalizedLead);
@@ -492,11 +499,13 @@ Return ONLY a raw JSON object in this exact format:
   const parsed = parseJsonObject(raw);
   const rawUrls = Array.isArray(parsed.websites) ? parsed.websites : [];
 
-  const validUrls = [...new Set(
-    rawUrls
-      .map((u) => String(u || "").trim())
-      .filter((u) => /^https?:\/\/[^ "]+$/i.test(u) && !isBlockedWebsiteUrl(u))
-  )].slice(0, safeSiteCount);
+  const validUrls = [
+    ...new Set(
+      rawUrls
+        .map((u) => String(u || "").trim())
+        .filter((u) => /^https?:\/\/[^ "]+$/i.test(u) && !isBlockedWebsiteUrl(u))
+    ),
+  ].slice(0, safeSiteCount);
 
   const allLeads = [];
   const seenEmails = new Set();
